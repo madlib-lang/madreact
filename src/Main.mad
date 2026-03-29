@@ -1,10 +1,17 @@
 #- import React from "react" -#
-#- import ReactDOM from "react-dom" -#
-
-type Attribute = StringAttribute(String, String)
+#- import ReactDOM from "react-dom/client" -#
 
 type Element a = __Element__
 
+createElement :: String -> a -> List (Element {}) -> Element {}
+createElement = (tag, props, children) => {
+  return #- React.createElement(tag, props, ...__listToJSArray__(children)) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// Hooks
+// ---------------------------------------------------------------------------
 
 useState :: a -> { set :: a -> {}, value :: a }
 useState = (initialState) => {
@@ -19,53 +26,115 @@ useState = (initialState) => {
 useEffect :: ({} -> {}) -> {}
 useEffect = (cb) => {
   #-
-    React.useEffect(cb, []);
+    React.useEffect(() => {
+      const result = cb();
+      console.log(result);
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, []);
   -#
 }
 
+
+// ---------------------------------------------------------------------------
+// Intrinsic HTML elements
+// Props are now records (JS objects), passed directly to createElement.
+// ---------------------------------------------------------------------------
 
 h1 :: a -> List (Element {}) -> Element {}
 h1 = (props, children) => {
   #-
-  const propsArray = __listToJSArray__(props);
   const childrenArray = __listToJSArray__(children);
   -#
-  return #- return React.createElement("h1", null, childrenArray) -#
+  return #- return React.createElement("h1", props, ...childrenArray) -#
 }
 
-Component :: (a -> Element {}) -> a -> Element {}
-Component = (fn, props) => {
-  #- console.log(fn) -#
-  return #- return React.createElement(fn, props, props.children) -#
+p :: a -> List (Element {}) -> Element {}
+p = (props, children) => {
+  #-
+  const childrenArray = __listToJSArray__(children);
+  -#
+  return #- return React.createElement("p", props, ...childrenArray) -#
 }
+
+div :: a -> List (Element {}) -> Element {}
+div = (props, children) => {
+  // #-
+  // const childrenArray = __listToJSArray__(children);
+  // -#
+  return createElement("div", props, children)
+}
+
+span :: a -> List (Element {}) -> Element {}
+span = (props, children) => {
+  #-
+  const childrenArray = __listToJSArray__(children);
+  -#
+  return #- return React.createElement("span", props, ...childrenArray) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
 
 render = (elem, rootId) => {
   #-
-  const root = document.getElementById(rootId);
-  console.log(root)
-  console.log(elem)
-  ReactDOM.render(elem, root)
+  const container = document.getElementById(rootId);
+  const root = ReactDOM.createRoot(container);
+  root.render(elem);
   -#
 }
 
-MyComp = Component(
-  (props) => {
-    state = useState(props.stuff.x)
-    useEffect(() => { state.set(state.value * 2) })
 
-    return <h1>
-      {props.children}
-      {show(props.stuff.x)}
-      :
-      {show(state.value)}
-      {props.elem}
-      <h1>
-        HEY
-      </h1>
-    </h1>
-  },
-)
+// ---------------------------------------------------------------------------
+// component — wraps a function so that React calls it via createElement.
+// Required for any component that uses hooks.
+//
+// Usage:
+//   MyComp = component((props, children) => { ... })
+//
+// <MyComp count={3}>child</MyComp>
+// desugars to: MyComp({ count: 3 })(childrenList)
+// which calls:  React.createElement(innerComp, { count: 3, children: childrenList })
+// React then calls innerComp during render, so hooks work correctly.
+// ---------------------------------------------------------------------------
+
+component :: (a -> b -> Element {}) -> a -> b -> Element {}
+component = (fn) => {
+  // #-
+  // const innerComp = (reactProps) => {
+  //   const { children, ...rest } = reactProps || {};
+  //   return fn(rest)(children);
+  // };
+  // -#
+  return (props) => (children) => #- React.createElement((reactProps) => {
+    const { children, ...rest } = reactProps || {};
+    return fn(rest)(children);
+  }, { ...props, children }) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// Example: custom component using hooks — must use component()
+// ---------------------------------------------------------------------------
+
+MyComp = component((props, _) => {
+  state = useState(props.count)
+  useEffect(() => {
+    state.set(state.value * 3)
+  })
+
+  return <h1>{show(props.stuff.x)} : {show(state.value)}</h1>
+})
 
 main = () => {
-  render(<h1>{MyComp({ children: "YEAH!!", stuff: { x: 3 }, elem: <h1> Element</h1> })}</h1>, "app")
+  render(
+    <div>
+      <h1>Hello madreact!</h1>
+      <MyComp name="test" count={3} stuff={{ x: 3 }}>
+        <p>A child element</p>
+      </MyComp>
+    </div>,
+    "app"
+  )
 }
