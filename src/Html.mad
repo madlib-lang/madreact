@@ -1,0 +1,164 @@
+import { createElement } from "./MadReact"
+import type { Element } from "./MadReact"
+
+
+// ---------------------------------------------------------------------------
+// Headings
+// ---------------------------------------------------------------------------
+
+h1 :: a -> Element {}
+export h1 = createElement("h1")
+
+h2 :: a -> Element {}
+export h2 = createElement("h2")
+
+h3 :: a -> Element {}
+export h3 = createElement("h3")
+
+h4 :: a -> Element {}
+export h4 = createElement("h4")
+
+h5 :: a -> Element {}
+export h5 = createElement("h5")
+
+h6 :: a -> Element {}
+export h6 = createElement("h6")
+
+
+// ---------------------------------------------------------------------------
+// Block elements
+// ---------------------------------------------------------------------------
+
+div :: a -> Element {}
+export div = createElement("div")
+
+p :: a -> Element {}
+export p = createElement("p")
+
+section :: a -> Element {}
+export section = createElement("section")
+
+article :: a -> Element {}
+export article = createElement("article")
+
+header :: a -> Element {}
+export header = createElement("header")
+
+footer :: a -> Element {}
+export footer = createElement("footer")
+
+main :: a -> Element {}
+export main = createElement("main")
+
+nav :: a -> Element {}
+export nav = createElement("nav")
+
+aside :: a -> Element {}
+export aside = createElement("aside")
+
+pre :: a -> Element {}
+export pre = createElement("pre")
+
+blockquote :: a -> Element {}
+export blockquote = createElement("blockquote")
+
+hr :: a -> Element {}
+export hr = createElement("hr")
+
+
+// ---------------------------------------------------------------------------
+// Inline elements
+// ---------------------------------------------------------------------------
+
+span :: a -> Element {}
+export span = createElement("span")
+
+a :: a -> Element {}
+export a = createElement("a")
+
+strong :: a -> Element {}
+export strong = createElement("strong")
+
+em :: a -> Element {}
+export em = createElement("em")
+
+code :: a -> Element {}
+export code = createElement("code")
+
+br :: a -> Element {}
+export br = createElement("br")
+
+img :: a -> Element {}
+export img = createElement("img")
+
+small :: a -> Element {}
+export small = createElement("small")
+
+
+// ---------------------------------------------------------------------------
+// Lists
+// ---------------------------------------------------------------------------
+
+ul :: a -> Element {}
+export ul = createElement("ul")
+
+ol :: a -> Element {}
+export ol = createElement("ol")
+
+li :: a -> Element {}
+export li = createElement("li")
+
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+
+table :: a -> Element {}
+export table = createElement("table")
+
+thead :: a -> Element {}
+export thead = createElement("thead")
+
+tbody :: a -> Element {}
+export tbody = createElement("tbody")
+
+tr :: a -> Element {}
+export tr = createElement("tr")
+
+th :: a -> Element {}
+export th = createElement("th")
+
+td :: a -> Element {}
+export td = createElement("td")
+
+
+// ---------------------------------------------------------------------------
+// Forms
+// ---------------------------------------------------------------------------
+
+form :: a -> Element {}
+export form = createElement("form")
+
+input :: a -> Element {}
+export input = createElement("input")
+
+textarea :: a -> Element {}
+export textarea = createElement("textarea")
+
+select :: a -> Element {}
+export select = createElement("select")
+
+option :: a -> Element {}
+export option = createElement("option")
+
+button :: a -> Element {}
+export button = createElement("button")
+
+label :: a -> Element {}
+export label = createElement("label")
+
+fieldset :: a -> Element {}
+export fieldset = createElement("fieldset")
+
+legend :: a -> Element {}
+export legend = createElement("legend")

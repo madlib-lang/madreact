@@ -1,0 +1,80 @@
+#- import React from "react" -#
+
+export type Element a = __Element__
+
+
+// ---------------------------------------------------------------------------
+// createElement — core function for creating React elements from a tag string.
+// Handles extracting children from the props record and converting the madlib
+// linked list to a JS array for React.
+// ---------------------------------------------------------------------------
+
+createElement :: String -> a -> Element {}
+export createElement = (tag, props) => {
+  #-
+    const { children, ...rest } = props;
+    const childArray = children ? __listToJSArray__(children) : [];
+  -#
+  return #- React.createElement(tag, rest, ...childArray) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// component — wraps a madlib function so React can call it as a component.
+// The wrapper is created once (stable reference) so React reconciliation works.
+// Required for any component that uses hooks.
+// ---------------------------------------------------------------------------
+
+component :: (a -> Element {}) -> a -> Element {}
+export component = (fn) => {
+  #- const __comp__ = (reactProps) => fn(reactProps) -#
+  return (props) => {
+    return #- React.createElement(__comp__, props) -#
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// memo — like component but wrapped in React.memo for shallow prop comparison.
+// Skips re-rendering when props haven't changed.
+// ---------------------------------------------------------------------------
+
+memo :: (a -> Element {}) -> a -> Element {}
+export memo = (fn) => {
+  #- const __memoComp__ = React.memo((reactProps) => fn(reactProps)) -#
+  return (props) => {
+    return #- React.createElement(__memoComp__, props) -#
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// fragment — groups children without adding a DOM node.
+// ---------------------------------------------------------------------------
+
+fragment :: List (Element {}) -> Element {}
+export fragment = (children) => {
+  #- const childArray = __listToJSArray__(children) -#
+  return #- return React.createElement(React.Fragment, null, ...childArray) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// text — render a plain string as a React element.
+// Useful when you need to return a string from a component.
+// ---------------------------------------------------------------------------
+
+text :: String -> Element {}
+export text = (s) => {
+  return #- s -#
+}
+
+
+// ---------------------------------------------------------------------------
+// empty — render nothing (null element).
+// ---------------------------------------------------------------------------
+
+empty :: {} -> Element {}
+export empty = () => {
+  return #- null -#
+}

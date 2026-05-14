@@ -1,0 +1,196 @@
+#- import React from "react" -#
+
+import {} from "./MadReact"
+
+
+// ---------------------------------------------------------------------------
+// useState — returns a record with the current value and a setter function.
+// ---------------------------------------------------------------------------
+
+useState :: a -> { set :: a -> {}, value :: a }
+export useState = (initialState) => {
+  #-
+    const [value, set] = React.useState(initialState);
+  -#
+  return #- ({ set, value }) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// useEffect
+//
+// React compares deps with Object.is (reference equality). This works for
+// primitives (Integer, Float, String, Boolean) but NOT for records or ADTs.
+// For complex deps, convert to a primitive first (e.g. show(myRecord)).
+//
+// Variants:
+//   useEffect       — no deps array, runs after every render
+//   useEffectOnMount — empty deps [], runs once on mount
+//   useEffect1..5   — 1-5 deps, re-runs when any dep changes
+// ---------------------------------------------------------------------------
+
+useEffect :: ({} -> {}) -> {}
+export useEffect = (cb) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    });
+  -#
+}
+
+useEffectOnMount :: ({} -> {}) -> {}
+export useEffectOnMount = (cb) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, []);
+  -#
+}
+
+useEffect1 :: ({} -> {}) -> a -> {}
+export useEffect1 = (cb, a) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, [a]);
+  -#
+}
+
+useEffect2 :: ({} -> {}) -> a -> b -> {}
+export useEffect2 = (cb, a, b) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, [a, b]);
+  -#
+}
+
+useEffect3 :: ({} -> {}) -> a -> b -> c -> {}
+export useEffect3 = (cb, a, b, c) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, [a, b, c]);
+  -#
+}
+
+useEffect4 :: ({} -> {}) -> a -> b -> c -> d -> {}
+export useEffect4 = (cb, a, b, c, d) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, [a, b, c, d]);
+  -#
+}
+
+useEffect5 :: ({} -> {}) -> a -> b -> c -> d -> e -> {}
+export useEffect5 = (cb, a, b, c, d, e) => {
+  #-
+    React.useEffect(() => {
+      const result = cb();
+      return result?.__constructor === 'Unit' ? undefined : result
+    }, [a, b, c, d, e]);
+  -#
+}
+
+
+// ---------------------------------------------------------------------------
+// useMemo
+//
+// Same dep semantics as useEffect — primitives only.
+//
+// Variants:
+//   useMemo       — no deps, computed once on mount
+//   useMemo1..3   — recomputes when deps change
+// ---------------------------------------------------------------------------
+
+useMemo :: ({} -> a) -> a
+export useMemo = (fn) => {
+  return #- React.useMemo(fn, []) -#
+}
+
+useMemo1 :: ({} -> a) -> b -> a
+export useMemo1 = (fn, a) => {
+  #- const __m__ = React.useMemo(fn, [a]) -#
+  return #- __m__ -#
+}
+
+useMemo2 :: ({} -> a) -> b -> c -> a
+export useMemo2 = (fn, a, b) => {
+  #- const __m__ = React.useMemo(fn, [a, b]) -#
+  return #- __m__ -#
+}
+
+useMemo3 :: ({} -> a) -> b -> c -> d -> a
+export useMemo3 = (fn, a, b, c) => {
+  #- const __m__ = React.useMemo(fn, [a, b, c]) -#
+  return #- __m__ -#
+}
+
+
+// ---------------------------------------------------------------------------
+// useCallback
+//
+// Same dep semantics as useEffect — primitives only.
+//
+// Variants:
+//   useCallback       — no deps, stable reference forever
+//   useCallback1..3   — updates when deps change
+// ---------------------------------------------------------------------------
+
+useCallback :: a -> a
+export useCallback = (fn) => {
+  return #- React.useCallback(fn, []) -#
+}
+
+useCallback1 :: a -> b -> a
+export useCallback1 = (fn, a) => {
+  #- const __cb__ = React.useCallback(fn, [a]) -#
+  return #- __cb__ -#
+}
+
+useCallback2 :: a -> b -> c -> a
+export useCallback2 = (fn, a, b) => {
+  #- const __cb__ = React.useCallback(fn, [a, b]) -#
+  return #- __cb__ -#
+}
+
+useCallback3 :: a -> b -> c -> d -> a
+export useCallback3 = (fn, a, b, c) => {
+  #- const __cb__ = React.useCallback(fn, [a, b, c]) -#
+  return #- __cb__ -#
+}
+
+
+// ---------------------------------------------------------------------------
+// useRef — returns a mutable ref object with a .current property.
+// The ref persists across renders without causing re-renders.
+// ---------------------------------------------------------------------------
+
+useRef :: a -> { current :: a }
+export useRef = (initial) => {
+  return #- React.useRef(initial) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// useReducer — state management with a reducer function.
+// Returns the current state and a dispatch function.
+// ---------------------------------------------------------------------------
+
+useReducer :: (a -> b -> a) -> a -> { dispatch :: b -> {}, state :: a }
+export useReducer = (reducer, initialState) => {
+  #-
+    const [state, dispatch] = React.useReducer(
+      (s, a) => reducer(s)(a),
+      initialState
+    );
+  -#
+  return #- ({ state, dispatch }) -#
+}

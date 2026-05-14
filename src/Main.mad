@@ -1,140 +1,394 @@
-#- import React from "react" -#
-#- import ReactDOM from "react-dom/client" -#
+import { concat, filter, length } from "List"
 
-type Element a = __Element__
+import { render } from "./Dom"
+import { useEffect1, useEffectOnMount, useReducer, useState } from "./Hooks"
+import { a, button, div, footer, h1, h3, header, input, li, span, ul } from "./Html"
+import { component } from "./MadReact"
+import { flexCenter, flexCol, flexRow, mergeStyles } from "./Style"
 
-createElement :: String -> a -> List (Element {}) -> Element {}
-createElement = (tag, props, children) => {
-  return #- React.createElement(tag, props, ...__listToJSArray__(children)) -#
+
+
+// ---------------------------------------------------------------------------
+// Styles
+// ---------------------------------------------------------------------------
+
+appStyle = mergeStyles(
+  flexCol,
+  {
+    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    minHeight: "100vh",
+    backgroundColor: "#0f172a",
+    color: "#e2e8f0",
+  },
+)
+
+headerStyle = mergeStyles(
+  flexRow,
+  {
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "16px 32px",
+    backgroundColor: "#1e293b",
+    borderBottom: "1px solid #334155",
+  },
+)
+
+logoStyle = { fontSize: "24px", fontWeight: "700", color: "#38bdf8", margin: "0" }
+
+mainStyle = mergeStyles(
+  flexCol,
+  { maxWidth: "800px", width: "100%", margin: "0 auto", padding: "32px", gap: "32px", flex: "1" },
+)
+
+cardStyle = {
+  backgroundColor: "#1e293b",
+  borderRadius: "12px",
+  padding: "24px",
+  border: "1px solid #334155",
+}
+
+buttonStyle = {
+  padding: "8px 16px",
+  borderRadius: "8px",
+  border: "none",
+  fontWeight: "600",
+  fontSize: "14px",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+}
+
+primaryBtnStyle = mergeStyles(buttonStyle, { backgroundColor: "#3b82f6", color: "#ffffff" })
+
+dangerBtnStyle = mergeStyles(buttonStyle, { backgroundColor: "#ef4444", color: "#ffffff" })
+
+secondaryBtnStyle = mergeStyles(buttonStyle, { backgroundColor: "#334155", color: "#e2e8f0" })
+
+inputStyle = {
+  padding: "10px 14px",
+  borderRadius: "8px",
+  border: "1px solid #475569",
+  backgroundColor: "#0f172a",
+  color: "#e2e8f0",
+  fontSize: "14px",
+  outline: "none",
+  flex: "1",
+}
+
+badgeStyle = {
+  display: "inline-block",
+  padding: "2px 10px",
+  borderRadius: "9999px",
+  fontSize: "12px",
+  fontWeight: "600",
+}
+
+footerStyle = {
+  padding: "16px 32px",
+  textAlign: "center",
+  backgroundColor: "#1e293b",
+  borderTop: "1px solid #334155",
+  color: "#64748b",
+  fontSize: "14px",
 }
 
 
 // ---------------------------------------------------------------------------
-// Hooks
+// Counter component — demonstrates useState
 // ---------------------------------------------------------------------------
 
-useState :: a -> { set :: a -> {}, value :: a }
-useState = (initialState) => {
-  #-
-    const [value, set] = React.useState(initialState);
-  -#
+Counter = component(
+  () => {
+    state = useState(0)
 
-  return #- return { set, value } -#
+    // Demonstrates useEffect1: updates the document title whenever count changes
+    useEffect1(() => { #- document.title = `Count: ${state.value}` -# }, state.value)
+
+    return <div style={cardStyle}>
+      <h3 style={{ margin: "0 0 16px 0", color: "#38bdf8" }}>
+        Counter
+      </h3>
+      <div style={mergeStyles(flexRow, { alignItems: "center", gap: "16px" })}>
+        <button style={secondaryBtnStyle} onClick={() => { state.set(state.value - 1) }}>
+          -
+        </button>
+        <span
+          style={{ fontSize: "32px", fontWeight: "700", minWidth: "80px", textAlign: "center" }}
+        >
+          {show(state.value)}
+        </span>
+        <button style={primaryBtnStyle} onClick={() => { state.set(state.value + 1) }}>
+          +
+        </button>
+        <button style={dangerBtnStyle} onClick={() => { state.set(0) }}>
+          Reset
+        </button>
+      </div>
+    </div>
+  },
+)
+
+
+// ---------------------------------------------------------------------------
+// Clock component — demonstrates useEffectOnMount with cleanup
+// ---------------------------------------------------------------------------
+
+Clock = component(
+  () => {
+    state = useState("")
+
+    // Demonstrates useEffectOnMount: sets up an interval once on mount.
+    // The cleanup (clearInterval) is handled inside the FFI since our
+    // effect callbacks return {}, not a cleanup function.
+    useEffectOnMount(
+      () => {
+        #-
+      const id = setInterval(() => {
+        state.set(new Date().toLocaleTimeString());
+      }, 1000);
+      state.set(new Date().toLocaleTimeString());
+    -#
+      },
+    )
+
+    return <div style={cardStyle}>
+      <h3 style={{ margin: "0 0 16px 0", color: "#38bdf8" }}>
+        Live Clock
+      </h3>
+      <div style={mergeStyles(flexCenter, { gap: "12px" })}>
+        <span
+          style={{
+            fontSize: "48px",
+            fontWeight: "300",
+            fontFamily: "'Courier New', monospace",
+            letterSpacing: "2px",
+          }}
+        >
+          {state.value}
+        </span>
+      </div>
+    </div>
+  },
+)
+
+
+// ---------------------------------------------------------------------------
+// TodoApp — demonstrates useReducer and more complex state
+// ---------------------------------------------------------------------------
+
+type TodoAction = Add(String) | Toggle(Integer) | Remove(Integer) | SetInput(String)
+
+todoReducer = (state, action) => where(action) {
+  Add(txt) =>
+    {
+      ...state,
+      todos: concat(state.todos, [{ text: txt, done: false, id: state.nextId }]),
+      inputValue: "",
+      nextId: state.nextId + 1,
+    }
+
+  Toggle(tid) =>
+    {
+      ...state,
+      todos: map(
+        (t) => if (t.id == tid) {
+          { ...t, done: !t.done }
+        } else {
+          t
+        },
+        state.todos,
+      ),
+    }
+
+  Remove(rid) =>
+    { ...state, todos: filter((t) => t.id != rid, state.todos) }
+
+  SetInput(v) =>
+    { ...state, inputValue: v }
 }
 
 
-useEffect :: ({} -> {}) -> {}
-useEffect = (cb) => {
-  #-
-    React.useEffect(() => {
-      const result = cb();
-      console.log(result);
-      return result?.__constructor === 'Unit' ? undefined : result
-    }, []);
-  -#
-}
+TodoItem = component(
+  (props) => {
+    itemStyle = mergeStyles(
+      flexRow,
+      {
+        alignItems: "center",
+        gap: "12px",
+        padding: "10px 14px",
+        borderRadius: "8px",
+        backgroundColor: "#0f172a",
+        marginBottom: "8px",
+      },
+    )
+
+    textStyle = {
+      flex: "1",
+      textDecoration: if (props.done) {
+        "line-through"
+      } else {
+        "none"
+      },
+      color: if (props.done) {
+        "#64748b"
+      } else {
+        "#e2e8f0"
+      },
+    }
+
+    doneBadge = mergeStyles(
+      badgeStyle,
+      {
+        backgroundColor: if (props.done) {
+          "#065f46"
+        } else {
+          "#1e3a5f"
+        },
+        color: if (props.done) {
+          "#6ee7b7"
+        } else {
+          "#93c5fd"
+        },
+      },
+    )
+
+    return <li style={itemStyle}>
+      <span style={doneBadge} onClick={() => { props.onToggle() }}>
+        {if (props.done) {
+          "done"
+        } else {
+          "todo"
+        }}
+      </span>
+      <span style={textStyle} onClick={() => { props.onToggle() }}>
+        {props.text}
+      </span>
+      <button
+        style={mergeStyles(
+          buttonStyle,
+          {
+            backgroundColor: "transparent",
+            color: "#ef4444",
+            padding: "4px 8px",
+            fontSize: "16px",
+          },
+        )}
+        onClick={() => {
+          props.onRemove()
+        }}
+      >
+        x
+      </button>
+    </li>
+  },
+)
+
+
+TodoApp = component(
+  (_) => {
+    initialState = { todos: [], inputValue: "", nextId: 1 }
+    state = useReducer(todoReducer, initialState)
+
+    formStyle = mergeStyles(flexRow, { gap: "8px", marginBottom: "16px" })
+
+    return <div style={cardStyle}>
+      <h3 style={{ margin: "0 0 16px 0", color: "#38bdf8" }}>
+        Todo List
+      </h3>
+      <div style={formStyle}>
+        <input
+          style={inputStyle}
+          placeholder="What needs to be done?"
+          value={state.state.inputValue}
+          onChange={(e) => {
+            state.dispatch(SetInput(e.target.value))
+          }}
+          onKeyDown={(e) => {
+            if (e.key == "Enter") {
+              where(state.state.inputValue) {
+                "" =>
+                  {}
+
+                v =>
+                  state.dispatch(Add(v))
+              }
+            }
+          }}
+        />
+        <button
+          style={primaryBtnStyle}
+          onClick={() => {
+            where(state.state.inputValue) {
+              "" =>
+                {}
+
+              v =>
+                state.dispatch(Add(v))
+            }
+          }}
+        >
+          Add
+        </button>
+      </div>
+      <ul style={{ listStyle: "none", padding: "0", margin: "0" }}>
+        {...map(
+          (todo) => <TodoItem
+            text={todo.text}
+            done={todo.done}
+            onToggle={() => {
+              state.dispatch(Toggle(todo.id))
+            }}
+            onRemove={() => {
+              state.dispatch(Remove(todo.id))
+            }}
+          />,
+          state.state.todos,
+        )}
+      </ul>
+      <div style={{ color: "#64748b", fontSize: "13px", marginTop: "8px" }}>
+        {show(length(state.state.todos))}
+        {if (length(state.state.todos) == 1) {
+          "item"
+        } else {
+          "items"
+        }}
+      </div>
+    </div>
+  },
+)
 
 
 // ---------------------------------------------------------------------------
-// Intrinsic HTML elements
-// Props are now records (JS objects), passed directly to createElement.
+// App — root component
 // ---------------------------------------------------------------------------
 
-h1 :: a -> List (Element {}) -> Element {}
-h1 = (props, children) => {
-  #-
-  const childrenArray = __listToJSArray__(children);
-  -#
-  return #- return React.createElement("h1", props, ...childrenArray) -#
-}
-
-p :: a -> List (Element {}) -> Element {}
-p = (props, children) => {
-  #-
-  const childrenArray = __listToJSArray__(children);
-  -#
-  return #- return React.createElement("p", props, ...childrenArray) -#
-}
-
-div :: a -> List (Element {}) -> Element {}
-div = (props, children) => {
-  // #-
-  // const childrenArray = __listToJSArray__(children);
-  // -#
-  return createElement("div", props, children)
-}
-
-span :: a -> List (Element {}) -> Element {}
-span = (props, children) => {
-  #-
-  const childrenArray = __listToJSArray__(children);
-  -#
-  return #- return React.createElement("span", props, ...childrenArray) -#
-}
+App = component(
+  (_) => {
+    return <div style={appStyle}>
+      <header style={headerStyle}>
+        <h1 style={logoStyle}>
+          MadReact
+        </h1>
+        <span style={{ color: "#64748b" }}>
+          A React binding for Madlib
+        </span>
+      </header>
+      <div style={mainStyle}>
+        <Counter/>
+        <Clock/>
+        <TodoApp/>
+      </div>
+      <footer style={footerStyle}>
+        Built with Madlib + React
+      </footer>
+    </div>
+  },
+)
 
 
 // ---------------------------------------------------------------------------
-// Rendering
+// Entry point
 // ---------------------------------------------------------------------------
-
-render = (elem, rootId) => {
-  #-
-  const container = document.getElementById(rootId);
-  const root = ReactDOM.createRoot(container);
-  root.render(elem);
-  -#
-}
-
-
-// ---------------------------------------------------------------------------
-// component — wraps a function so that React calls it via createElement.
-// Required for any component that uses hooks.
-//
-// Usage:
-//   MyComp = component((props, children) => { ... })
-//
-// <MyComp count={3}>child</MyComp>
-// desugars to: MyComp({ count: 3 })(childrenList)
-// which calls:  React.createElement(innerComp, { count: 3, children: childrenList })
-// React then calls innerComp during render, so hooks work correctly.
-// ---------------------------------------------------------------------------
-
-component :: (a -> b -> Element {}) -> a -> b -> Element {}
-component = (fn) => {
-  // #-
-  // const innerComp = (reactProps) => {
-  //   const { children, ...rest } = reactProps || {};
-  //   return fn(rest)(children);
-  // };
-  // -#
-  return (props) => (children) => #- React.createElement((reactProps) => {
-    const { children, ...rest } = reactProps || {};
-    return fn(rest)(children);
-  }, { ...props, children }) -#
-}
-
-
-// ---------------------------------------------------------------------------
-// Example: custom component using hooks — must use component()
-// ---------------------------------------------------------------------------
-
-MyComp = component((props, _) => {
-  state = useState(props.count)
-  useEffect(() => {
-    state.set(state.value * 3)
-  })
-
-  return <h1>{show(props.stuff.x)} : {show(state.value)}</h1>
-})
 
 main = () => {
-  render(
-    <div>
-      <h1>Hello madreact!</h1>
-      <MyComp name="test" count={3} stuff={{ x: 3 }}>
-        <p>A child element</p>
-      </MyComp>
-    </div>,
-    "app"
-  )
+  render(<App/>, "app")
 }

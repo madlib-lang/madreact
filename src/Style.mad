@@ -1,0 +1,113 @@
+// ---------------------------------------------------------------------------
+// Style utilities for inline React styles.
+// React inline styles are plain JS objects with camelCase property names.
+// Since madlib records compile to JS objects, you can pass them directly:
+//
+//   <div style={{ color: "red", fontSize: "16px" }}>Hello</div>
+//
+// This module provides helpers for common patterns.
+// ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// mergeStyles — shallow-merge two style records into one.
+// Later properties override earlier ones.
+// ---------------------------------------------------------------------------
+
+mergeStyles :: a -> b -> c
+export mergeStyles = (a, b) => {
+  return #- ({ ...a, ...b }) -#
+}
+
+
+// ---------------------------------------------------------------------------
+// Display helpers
+// ---------------------------------------------------------------------------
+
+flexRow :: { display :: String, flexDirection :: String }
+export flexRow = { display: "flex", flexDirection: "row" }
+
+flexCol :: { display :: String, flexDirection :: String }
+export flexCol = { display: "flex", flexDirection: "column" }
+
+flexCenter :: { alignItems :: String, display :: String, justifyContent :: String }
+export flexCenter = { display: "flex", alignItems: "center", justifyContent: "center" }
+
+inlineBlock :: { display :: String }
+export inlineBlock = { display: "inline-block" }
+
+hidden :: { display :: String }
+export hidden = { display: "none" }
+
+
+// ---------------------------------------------------------------------------
+// Spacing helpers — return style records for padding/margin.
+// Values are CSS strings like "8px", "1rem", etc.
+// ---------------------------------------------------------------------------
+
+padding :: String -> { padding :: String }
+export padding = (v) => ({ padding: v })
+
+margin :: String -> { margin :: String }
+export margin = (v) => ({ margin: v })
+
+paddingXY :: String -> String -> { paddingBottom :: String, paddingLeft :: String, paddingRight :: String, paddingTop :: String }
+export paddingXY = (x, y) => ({
+  paddingLeft: x,
+  paddingRight: x,
+  paddingTop: y,
+  paddingBottom: y,
+})
+
+marginXY :: String -> String -> { marginBottom :: String, marginLeft :: String, marginRight :: String, marginTop :: String }
+export marginXY = (x, y) => ({
+  marginLeft: x,
+  marginRight: x,
+  marginTop: y,
+  marginBottom: y,
+})
+
+
+// ---------------------------------------------------------------------------
+// Text helpers
+// ---------------------------------------------------------------------------
+
+fontSize :: String -> { fontSize :: String }
+export fontSize = (v) => ({ fontSize: v })
+
+fontWeight :: String -> { fontWeight :: String }
+export fontWeight = (v) => ({ fontWeight: v })
+
+textColor :: String -> { color :: String }
+export textColor = (v) => ({ color: v })
+
+textAlign :: String -> { textAlign :: String }
+export textAlign = (v) => ({ textAlign: v })
+
+
+// ---------------------------------------------------------------------------
+// Background & border
+// ---------------------------------------------------------------------------
+
+bgColor :: String -> { backgroundColor :: String }
+export bgColor = (v) => ({ backgroundColor: v })
+
+border :: String -> { border :: String }
+export border = (v) => ({ border: v })
+
+borderRadius :: String -> { borderRadius :: String }
+export borderRadius = (v) => ({ borderRadius: v })
+
+
+// ---------------------------------------------------------------------------
+// Size helpers
+// ---------------------------------------------------------------------------
+
+width :: String -> { width :: String }
+export width = (v) => ({ width: v })
+
+height :: String -> { height :: String }
+export height = (v) => ({ height: v })
+
+maxWidth :: String -> { maxWidth :: String }
+export maxWidth = (v) => ({ maxWidth: v })

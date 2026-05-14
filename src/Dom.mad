@@ -1,0 +1,17 @@
+#- import ReactDOM from "react-dom/client" -#
+
+import type { Element } from "./MadReact"
+
+
+// ---------------------------------------------------------------------------
+// render — mount a React element tree into a DOM node by id.
+// ---------------------------------------------------------------------------
+
+render :: Element {} -> String -> {}
+export render = (elem, rootId) => {
+  #-
+    const container = document.getElementById(rootId);
+    const root = ReactDOM.createRoot(container);
+    root.render(elem);
+  -#
+}
